@@ -10,7 +10,8 @@
 
 ## Building & Running
 
-- **Build UI:** `cd frontend && bun run build` (must run before `go build` when `internal/server/ui/dist` is missing or stale)
+- **Build (UI + Go):** `./scripts/build.sh` (pass `--skip-ui` to build Go only)
+- **Full Verification:** `./scripts/run_tests.sh`
 - **Build Go:** `go build ./...`
 - **Run:** `./rss2go <flags>`
 - **Test (unit):** `go test ./...`
