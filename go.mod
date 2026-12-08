@@ -1,6 +1,6 @@
 module rss2go
 
-go 1.27.4
+go 1.27.5
 
 require (
 	codeberg.org/readeck/go-readability/v2 v2.1.3
