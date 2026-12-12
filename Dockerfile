@@ -19,7 +19,7 @@ RUN git config --global --add safe.directory /src || true
 RUN GOOS=linux go build -v -buildvcs=true -o /app/rss2go ./cmd/rss2go
 
 # Stage 3: Final lightweight execution environment
-FROM alpine:3.24
+FROM alpine:3.25
 RUN apk add --no-cache ca-certificates tzdata su-exec
 RUN adduser -D rss2go
 RUN mkdir -p /app/config /app/db && chown -R rss2go:rss2go /app
