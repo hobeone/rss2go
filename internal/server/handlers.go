@@ -555,16 +555,17 @@ func (s *Server) handleTestFeed(w http.ResponseWriter, r *http.Request) {
 	resp.Description = res.Feed.Description
 
 	// Process first 10 items for dry-run inspection, executing extraction preview on the first item
-	for i, item := range res.Feed.Items {
+	for i := range res.Feed.Items {
 		if i >= 10 {
 			break
 		}
+		item := &res.Feed.Items[i]
 
 		link := crawler.ResolveItemLink(item)
 		tItem := testFeedItem{
 			Title: item.Title,
 			Link:  link,
-			GUID:  item.GUID,
+			GUID:  item.ID,
 		}
 
 		content := item.Content
@@ -622,8 +623,9 @@ func (s *Server) handleCatchupFeed(w http.ResponseWriter, r *http.Request) {
 	}
 
 	var count int
-	for _, item := range res.Feed.Items {
-		guid := item.GUID
+	for i := range res.Feed.Items {
+		item := &res.Feed.Items[i]
+		guid := item.ID
 		if guid == "" {
 			guid = crawler.ResolveItemLink(item)
 		}
@@ -772,18 +774,24 @@ func (s *Server) handleGetFeedItems(w http.ResponseWriter, r *http.Request) {
 
 	resp := make([]feedItemResponse, 0, limit)
 	for i := range limit {
-		item := res.Feed.Items[i]
-		seen, err := s.repo.IsItemSeen(r.Context(), feed.ID, item.GUID)
+		item := &res.Feed.Items[i]
+		seen, err := s.repo.IsItemSeen(r.Context(), feed.ID, item.ID)
 		if err != nil {
 			s.writeError(w, http.StatusInternalServerError, err.Error())
 			return
 		}
 
+		var publishedAt *time.Time
+		if !item.Published.IsZero() {
+			t := item.Published
+			publishedAt = &t
+		}
+
 		resp = append(resp, feedItemResponse{
 			Title:       item.Title,
 			Link:        crawler.ResolveItemLink(item),
-			PublishedAt: item.PublishedParsed,
-			GUID:        item.GUID,
+			PublishedAt: publishedAt,
+			GUID:        item.ID,
 			Seen:        seen,
 		})
 	}

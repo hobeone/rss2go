@@ -242,7 +242,8 @@ func (s *Scheduler) processFeed(ctx context.Context, feed *types.Feed) {
 	}
 
 	// Parse items
-	for _, item := range res.Feed.Items {
+	for i := range res.Feed.Items {
+		item := &res.Feed.Items[i]
 		select {
 		case <-ctx.Done():
 			return
@@ -253,7 +254,7 @@ func (s *Scheduler) processFeed(ctx context.Context, feed *types.Feed) {
 
 		link := crawler.ResolveItemLink(item)
 
-		guid := item.GUID
+		guid := item.ID
 		if guid == "" {
 			guid = link
 		}

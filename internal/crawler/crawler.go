@@ -15,7 +15,7 @@ import (
 	"rss2go/internal/types"
 
 	"github.com/PuerkitoBio/goquery"
-	"github.com/mmcdole/gofeed"
+	"github.com/mmcdole/gofeed/v2"
 )
 
 // Result holds the outcome of a feed crawl.
@@ -170,7 +170,7 @@ func (c *Crawler) Crawl(ctx context.Context, f *types.Feed) (*Result, error) {
 			return nil, fmt.Errorf("crawler: parse HTML: %w", err)
 		}
 
-		var feedItems []*gofeed.Item
+		var feedItems []gofeed.Item
 		doc.Find(itemSel).Each(func(i int, sel *goquery.Selection) {
 			title := strings.TrimSpace(sel.Find(titleSel).First().Text())
 			if title == "" {
@@ -196,13 +196,13 @@ func (c *Crawler) Crawl(ctx context.Context, f *types.Feed) (*Result, error) {
 			}
 
 			now := time.Now()
-			feedItems = append(feedItems, &gofeed.Item{
-				Title:           title,
-				Link:            link,
-				Description:     description,
-				GUID:            link,
-				Published:       now.Format(time.RFC1123Z),
-				PublishedParsed: &now,
+			feedItems = append(feedItems, gofeed.Item{
+				Title:        title,
+				Link:         link,
+				Description:  description,
+				ID:           link,
+				Published:    now,
+				PublishedRaw: now.Format(time.RFC1123Z),
 			})
 		})
 
@@ -265,15 +265,9 @@ func ResolveItemLink(item *gofeed.Item) string {
 	if item == nil {
 		return ""
 	}
-	// Check "feedburner" prefix or URI namespace
-	for _, ns := range []string{"feedburner", "http://rssnamespace.org/feedburner/ext/1.0"} {
-		if extMap, ok := item.Extensions[ns]; ok {
-			if extList, ok := extMap["origLink"]; ok && len(extList) > 0 {
-				if val := strings.TrimSpace(extList[0].Value); val != "" {
-					return val
-				}
-			}
-		}
+	// Check "feedburner" canonical prefix (matches both feedburner namespace URI and prefix)
+	if val := strings.TrimSpace(item.Extensions.Value("feedburner", "origLink")); val != "" {
+		return val
 	}
 	return item.Link
 }

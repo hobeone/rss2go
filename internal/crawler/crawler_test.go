@@ -11,8 +11,8 @@ import (
 
 	"rss2go/internal/types"
 
-	"github.com/mmcdole/gofeed"
-	ext "github.com/mmcdole/gofeed/extensions"
+	"github.com/mmcdole/gofeed/v2"
+	"github.com/mmcdole/gofeed/v2/ext"
 )
 
 const sampleRSS = `<?xml version="1.0" encoding="utf-8"?>
@@ -61,7 +61,7 @@ func TestCrawlHappyPath(t *testing.T) {
 	if res.Feed == nil || res.Feed.Title != "Test Feed Title" {
 		t.Errorf("feed parsing failed: %+v", res.Feed)
 	}
-	if len(res.Feed.Items) != 1 || res.Feed.Items[0].Title != "Item Title" || res.Feed.Items[0].GUID != "guid-12345" {
+	if len(res.Feed.Items) != 1 || res.Feed.Items[0].Title != "Item Title" || res.Feed.Items[0].ID != "guid-12345" {
 		t.Errorf("feed item mismatch: %+v", res.Feed.Items)
 	}
 }
@@ -218,14 +218,14 @@ func TestResolveItemLink(t *testing.T) {
 		t.Errorf("expected http://example.com/normal, got %q", link)
 	}
 
-	// 2. Item with feedburner:origLink extension (short name).
+	// 2. Item with feedburner:origLink extension (short prefix).
 	itemFBShort := &gofeed.Item{
 		Link: "http://feedburner.com/redirect",
-		Extensions: map[string]map[string][]ext.Extension{
-			"feedburner": {
-				"origLink": {
-					{Value: "http://example.com/original-short"},
-				},
+		Extensions: ext.Extensions{
+			{
+				Prefix: "feedburner",
+				Name:   "origLink",
+				Value:  "http://example.com/original-short",
 			},
 		},
 	}
@@ -236,11 +236,11 @@ func TestResolveItemLink(t *testing.T) {
 	// 3. Item with feedburner:origLink extension (namespace URI).
 	itemFBURI := &gofeed.Item{
 		Link: "http://feedburner.com/redirect",
-		Extensions: map[string]map[string][]ext.Extension{
-			"http://rssnamespace.org/feedburner/ext/1.0": {
-				"origLink": {
-					{Value: "http://example.com/original-uri"},
-				},
+		Extensions: ext.Extensions{
+			{
+				Space: "http://rssnamespace.org/feedburner/ext/1.0",
+				Name:  "origLink",
+				Value: "http://example.com/original-uri",
 			},
 		},
 	}
