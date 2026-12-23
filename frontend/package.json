@@ -17,18 +17,18 @@
     "verify": "bun run check && bun run test && bun run build"
   },
   "devDependencies": {
-    "@sveltejs/vite-plugin-svelte": "^7.3.3",
+    "@sveltejs/vite-plugin-svelte": "^7.4.0",
     "@testing-library/jest-dom": "^8.0.0",
     "@testing-library/svelte": "^5.4.2",
     "@tsconfig/svelte": "^5.0.9",
     "@types/node": "^26.6.12",
     "@vitest/coverage-v8": "^5.1.2",
     "happy-dom": "^21.0.4",
-    "knip": "^6.55.0",
-    "svelte": "^5.60.2",
-    "svelte-check": "^4.7.9",
+    "knip": "^6.57.0",
+    "svelte": "^5.63.0",
+    "svelte-check": "^4.8.2",
     "typescript": "~6.0.3",
-    "vite": "^8.4.2",
+    "vite": "^8.4.5",
     "vitest": "^5.1.2"
   }
 }
