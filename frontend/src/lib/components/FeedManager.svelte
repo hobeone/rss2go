@@ -303,7 +303,7 @@
 
 <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 24px;">
   {#each filteredDashboardFeeds as feed (feed.id)}
-    {@const cycle = pollCycleProgress(feed)}
+    {const cycle = $derived(pollCycleProgress(feed))}
     <div
       class="m-card m-card-interactive"
       role="button"

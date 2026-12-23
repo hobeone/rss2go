@@ -149,7 +149,7 @@
         </thead>
         <tbody>
           {#each users as user (user.id)}
-            {@const isSelected = activeUser && activeUser.id === user.id}
+            {const isSelected = $derived(activeUser && activeUser.id === user.id)}
             <tr 
               class="subscriber-row {isSelected ? 'active-subscriber-row' : ''}"
               style="cursor: pointer;"
@@ -215,7 +215,7 @@
       <!-- Scrollable Checklist -->
       <div class="feeds-checklist-scroll">
         {#each filteredFeeds as feed (feed.id)}
-          {@const isSubbed = activeUser.subscribed_feed_ids?.includes(feed.id)}
+          {const isSubbed = $derived(activeUser.subscribed_feed_ids?.includes(feed.id))}
           <!-- svelte-ignore a11y_label_has_associated_control -->
           <label class="checklist-item" style="margin: 0; display: flex; width: 100%;">
             <input

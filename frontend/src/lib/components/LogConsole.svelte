@@ -113,8 +113,8 @@
 
   <div class="console-output" bind:this={consoleContainer}>
     {#each logLines as line, index (index)}
-      {@const isError = line.toUpperCase().includes('LEVEL=ERROR') || line.includes('ERR')}
-      {@const isWarn = line.toUpperCase().includes('LEVEL=WARN') || line.includes('WRN')}
+      {const isError = $derived(line.toUpperCase().includes('LEVEL=ERROR') || line.includes('ERR'))}
+      {const isWarn = $derived(line.toUpperCase().includes('LEVEL=WARN') || line.includes('WRN'))}
       <span class="console-line {isError ? 'console-line-error' : isWarn ? 'console-line-warn' : 'console-line-info'}">
         {line}
       </span>
